@@ -6,11 +6,15 @@
 <title>AM/PM — Morning Theory, Afternoon Battle</title>
 <link rel="icon" href="assets/logo.jpg">
 <link rel="apple-touch-icon" href="assets/logo.jpg">
+<script>var QUESTION_BANK = {};</script>
+<script src="data/ip.js"></script>
+<script src="data/fe.js"></script>
 <style>
   :root{
     --navy:#131c38; --navy-d:#0a0f22; --cream:#fdf6e0; --cream2:#f5ead0;
     --gold:#d9a92c; --gold-l:#f0cd6a; --sky:#7db8e8; --sky-l:#cfe8fa;
     --orange:#e08b4e; --ink:#26304a; --line:#d8c9a3; --card:#fffdf4;
+    --ok:#2e7d46; --ng:#b03a3a;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   html,body{margin:0; padding:0;}
@@ -76,6 +80,30 @@
     border:2px dashed #cbbd97; border-radius:8px; padding:26px 14px; text-align:center;
     color:#8a7a5c; font-size:14px; line-height:1.8; background:#fdfaf0; margin-bottom:12px;
   }
+
+  /* ---------- quiz ---------- */
+  .q-progress{font-size:12px; color:#6d6350; margin:0 2px 6px;}
+  .q-source{font-size:11px; color:#8a7a5c; margin:0 2px 10px; line-height:1.6;}
+  .q-stem{font-size:16px; line-height:1.8; margin:0 2px 12px; white-space:pre-wrap;}
+  .q-material{
+    font-size:14px; line-height:1.8; white-space:pre-wrap;
+    background:#fdfaf0; border:2px solid #e4d5ac; border-radius:8px;
+    padding:12px 14px; margin:0 0 12px;
+  }
+  .choice-btn{white-space:normal; line-height:1.6; min-height:52px;}
+  .choice-btn .mark{font-weight:700; margin-right:8px; color:var(--navy);}
+  .choice-btn.correct{border-color:var(--ok); background:#e5f2e8; box-shadow:0 0 0 2px var(--ok) inset;}
+  .choice-btn.wrong{border-color:var(--ng); background:#f9e7e7; box-shadow:0 0 0 2px var(--ng) inset;}
+  .verdict{font-size:17px; font-weight:700; margin:14px 2px 6px;}
+  .verdict.ok{color:var(--ok);}
+  .verdict.ng{color:var(--ng);}
+  .explain{
+    font-size:14px; line-height:1.8; background:#fdfaf0; border:2px solid #e4d5ac;
+    border-radius:8px; padding:12px 14px; margin:0 0 12px; white-space:pre-wrap;
+  }
+  .result-score{font-size:22px; font-weight:800; color:var(--navy); margin:6px 2px 10px;}
+  .result-list{font-size:13px; line-height:1.7; margin:0 2px 14px;}
+  .result-list .item{border-top:1px solid #e4d5ac; padding:8px 0;}
 </style>
 </head>
 <body>
@@ -97,7 +125,7 @@
       本アプリは情報処理技術者試験の学習を支援する非公式アプリであり、独立行政法人情報処理推進機構（IPA）とは関係ありません。
       問題は、IPAが公表する試験問題を、同機構の利用条件に基づき出典を明記して使用します（改変した場合はその旨を明記します）。
     </p>
-    <div class="ver">AM/PM ver. 0.2</div>
+    <div class="ver">AM/PM ver. 0.3</div>
   </section>
 
   <!-- ======== MODE SELECT ======== -->
@@ -113,13 +141,41 @@
     </div>
   </section>
 
-  <!-- ======== MODE PLACEHOLDER ======== -->
+  <!-- ======== MODE PLACEHOLDER (no data yet) ======== -->
   <section id="scr-modepage" class="screen">
     <div class="panel">
       <h2 id="modepage-title">試験対策編</h2>
       <p class="desc" id="modepage-desc"></p>
       <div class="empty">問題データは準備中です。<br>カートリッジの公開に合わせて、公表問題を取り込んでいきます。</div>
       <button class="btn" id="btn-back-mode">← モード選択へ戻る</button>
+    </div>
+  </section>
+
+  <!-- ======== QUIZ ======== -->
+  <section id="scr-quiz" class="screen">
+    <div class="panel">
+      <h2 id="quiz-title">試験対策編</h2>
+      <p class="q-progress" id="quiz-progress"></p>
+      <p class="q-source" id="quiz-source"></p>
+      <div class="q-material" id="quiz-material" style="display:none"></div>
+      <p class="q-stem" id="quiz-stem"></p>
+      <div id="quiz-choices"></div>
+      <div id="quiz-feedback" style="display:none">
+        <p class="verdict" id="quiz-verdict"></p>
+        <div class="explain" id="quiz-explain"></div>
+        <button class="btn" id="btn-next">次の問題へ →</button>
+      </div>
+      <button class="btn" id="btn-quit">← モード選択へ戻る（中断）</button>
+    </div>
+  </section>
+
+  <!-- ======== RESULT ======== -->
+  <section id="scr-result" class="screen">
+    <div class="panel">
+      <h2 id="result-title">結果</h2>
+      <p class="result-score" id="result-score"></p>
+      <div class="result-list" id="result-list"></div>
+      <button class="btn" id="btn-result-mode">← モード選択へ戻る</button>
     </div>
   </section>
 
@@ -134,7 +190,7 @@ var SAVE_KEY = "ampm-save-v1";
 var CARTRIDGES = [
   { id:"ip", name:"ITパスポート試験",                 form:"CBT",        released:false },
   { id:"sg", name:"情報セキュリティマネジメント試験", form:"CBT",        released:false },
-  { id:"fe", name:"基本情報技術者試験",               form:"CBT",        released:false },
+  { id:"fe", name:"基本情報技術者試験",               form:"CBT",        released:true },
   { id:"ap", name:"応用情報技術者試験",               form:"筆記",       released:false },
   { id:"st", name:"ITストラテジスト試験",             form:"筆記・高度", released:false },
   { id:"sa", name:"システムアーキテクト試験",         form:"筆記・高度", released:false },
@@ -147,9 +203,15 @@ var CARTRIDGES = [
   { id:"sc", name:"情報処理安全確保支援士試験",       form:"筆記",       released:false }
 ];
 
+/* Question bank, keyed by cartridge id, declared in <head> and filled by
+   data/<cartridge>.js files. Question format: see am-pm-spec-2026-11-29.md §6. */
+
 function cartridgeById(id){
   for(var i=0;i<CARTRIDGES.length;i++) if(CARTRIDGES[i].id === id) return CARTRIDGES[i];
   return null;
+}
+function bankOf(id){
+  return (id && Array.isArray(QUESTION_BANK[id])) ? QUESTION_BANK[id] : [];
 }
 
 function defaultSave(){
@@ -173,7 +235,7 @@ var save = loadSave();
 
 var MODE_INFO = {
   study:  { name: "試験対策編",         desc: "分野ごとの問題集です。1問ごとに回答し、回答のあとに解説が出ます。" },
-  mock:   { name: "模擬試験",           desc: "本番形式の通し受験です。制限時間つきで、結果は最後にまとめて出ます。" },
+  mock:   { name: "模擬試験",           desc: "本番形式の通し受験です。結果は最後にまとめて出ます。" },
   review: { name: "間違えた問題の復習", desc: "間違えた問題だけを集めて解き直します。正解するとリストから外れます。" }
 };
 
@@ -243,18 +305,156 @@ document.getElementById("btn-reset").addEventListener("click", function(){
   }
 });
 
-document.querySelectorAll(".mode-btn").forEach(function(b){
-  b.addEventListener("click", function(){
-    var mode = b.getAttribute("data-mode");
+/* ---------------- quiz engine ---------------- */
+var quiz = null; /* { mode, queue, idx, correct, answered: [{q, picked, ok}] } */
+
+function answerIndex(q){
+  if(Array.isArray(q.answer)) return q.answer[0];
+  return q.answer;
+}
+function wrongList(){
+  if(!Array.isArray(save.wrong[save.cartridge])) save.wrong[save.cartridge] = [];
+  return save.wrong[save.cartridge];
+}
+function addWrong(id){
+  var w = wrongList();
+  if(w.indexOf(id) === -1){ w.push(id); storeSave(); }
+}
+function removeWrong(id){
+  var w = wrongList();
+  var i = w.indexOf(id);
+  if(i !== -1){ w.splice(i,1); storeSave(); }
+}
+
+function startQuiz(mode){
+  var bank = bankOf(save.cartridge);
+  var queue = [];
+  if(mode === "review"){
+    var w = save.wrong[save.cartridge] || [];
+    queue = bank.filter(function(q){ return w.indexOf(q.id) !== -1; });
+  }else{
+    queue = bank.slice();
+  }
+  if(queue.length === 0){
     var info = MODE_INFO[mode];
     var c = save.cartridge ? cartridgeById(save.cartridge) : null;
     document.getElementById("modepage-title").textContent = info.name + (c ? "（" + c.name + "）" : "");
-    document.getElementById("modepage-desc").textContent = info.desc;
+    document.getElementById("modepage-desc").textContent =
+      mode === "review" ? "復習する問題はまだありません。試験対策編や模擬試験で間違えた問題がここに集まります。" : info.desc;
     show("scr-modepage");
+    return;
+  }
+  quiz = { mode: mode, queue: queue, idx: 0, correct: 0, answered: [] };
+  document.getElementById("quiz-title").textContent = MODE_INFO[mode].name;
+  show("scr-quiz");
+  renderQuestion();
+}
+
+function renderQuestion(){
+  var q = quiz.queue[quiz.idx];
+  document.getElementById("quiz-progress").textContent =
+    (quiz.idx + 1) + " / " + quiz.queue.length + " 問";
+  var src = q.source || "";
+  if(q.modified) src += "（改変して作成）";
+  document.getElementById("quiz-source").textContent = src;
+  var mat = document.getElementById("quiz-material");
+  if(q.material){ mat.style.display = "block"; mat.textContent = q.material; }
+  else{ mat.style.display = "none"; mat.textContent = ""; }
+  document.getElementById("quiz-stem").textContent = q.stem || "";
+  document.getElementById("quiz-feedback").style.display = "none";
+  var wrap = document.getElementById("quiz-choices");
+  wrap.innerHTML = "";
+  var marks = ["ア","イ","ウ","エ","オ","カ","キ","ク","ケ","コ"];
+  (q.choices || []).forEach(function(text, i){
+    var b = document.createElement("button");
+    b.className = "btn choice-btn";
+    b.setAttribute("data-choice", i);
+    b.innerHTML = '<span class="mark">' + (marks[i] || (i+1)) + '</span>';
+    b.appendChild(document.createTextNode(text));
+    b.addEventListener("click", function(){ pickAnswer(i); });
+    wrap.appendChild(b);
+  });
+}
+
+function pickAnswer(i){
+  var q = quiz.queue[quiz.idx];
+  var ok = (i === answerIndex(q));
+  quiz.answered.push({ q: q, picked: i, ok: ok });
+  if(ok) quiz.correct++;
+  if(quiz.mode === "mock"){
+    if(!ok) addWrong(q.id);
+    advance();
+    return;
+  }
+  /* study / review: immediate feedback */
+  if(ok){ if(quiz.mode === "review") removeWrong(q.id); }
+  else{ addWrong(q.id); }
+  var btns = document.querySelectorAll(".choice-btn");
+  btns.forEach(function(b){
+    var ci = parseInt(b.getAttribute("data-choice"), 10);
+    b.disabled = true;
+    if(ci === answerIndex(q)) b.classList.add("correct");
+    else if(ci === i) b.classList.add("wrong");
+  });
+  var v = document.getElementById("quiz-verdict");
+  v.textContent = ok ? "正解です" : "不正解です";
+  v.className = "verdict " + (ok ? "ok" : "ng");
+  document.getElementById("quiz-explain").textContent = q.explanation || "";
+  document.getElementById("btn-next").textContent =
+    (quiz.idx + 1 < quiz.queue.length) ? "次の問題へ →" : "結果を見る →";
+  document.getElementById("quiz-feedback").style.display = "block";
+}
+
+function advance(){
+  quiz.idx++;
+  if(quiz.idx < quiz.queue.length){ renderQuestion(); }
+  else{ showResult(); }
+}
+
+function showResult(){
+  var c = save.cartridge ? cartridgeById(save.cartridge) : null;
+  document.getElementById("result-title").textContent =
+    MODE_INFO[quiz.mode].name + "の結果" + (c ? "（" + c.name + "）" : "");
+  var total = quiz.queue.length;
+  var rate = total ? Math.round(quiz.correct / total * 100) : 0;
+  document.getElementById("result-score").textContent =
+    total + "問中 " + quiz.correct + "問正解（正答率 " + rate + "%）";
+  var list = document.getElementById("result-list");
+  list.innerHTML = "";
+  var wrongs = quiz.answered.filter(function(a){ return !a.ok; });
+  if(wrongs.length === 0){
+    list.innerHTML = '<div class="item">全問正解です。</div>';
+  }else{
+    wrongs.forEach(function(a){
+      var d = document.createElement("div");
+      d.className = "item";
+      var marks = ["ア","イ","ウ","エ","オ","カ","キ","ク","ケ","コ"];
+      d.textContent = "問" + a.q.qno + "：" + (a.q.stem || "").slice(0, 60) +
+        "…（正解：" + (marks[answerIndex(a.q)] || "") + "）";
+      list.appendChild(d);
+    });
+  }
+  quiz = null;
+  show("scr-result");
+}
+
+document.querySelectorAll(".mode-btn").forEach(function(b){
+  b.addEventListener("click", function(){
+    startQuiz(b.getAttribute("data-mode"));
   });
 });
 
+document.getElementById("btn-next").addEventListener("click", advance);
+document.getElementById("btn-quit").addEventListener("click", function(){
+  quiz = null;
+  refreshModeScreen();
+  show("scr-mode");
+});
 document.getElementById("btn-back-mode").addEventListener("click", function(){
+  refreshModeScreen();
+  show("scr-mode");
+});
+document.getElementById("btn-result-mode").addEventListener("click", function(){
   refreshModeScreen();
   show("scr-mode");
 });
