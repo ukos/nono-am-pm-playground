@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>AM/PM — Morning Theory, Afternoon Battle</title>
+<style>
+  :root{
+    --navy:#131c38; --navy-d:#0a0f22; --cream:#fdf6e0; --cream2:#f5ead0;
+    --gold:#d9a92c; --gold-l:#f0cd6a; --sky:#7db8e8; --sky-l:#cfe8fa;
+    --orange:#e08b4e; --ink:#26304a; --line:#d8c9a3; --card:#fffdf4;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0;}
+  body{
+    background:var(--navy-d);
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
+    color:var(--ink);
+  }
+  #app{
+    max-width:480px; margin:0 auto; min-height:100dvh;
+    background:linear-gradient(180deg,#1a2547 0%, #10182e 55%, #0a0f22 100%);
+    padding:20px 16px 32px;
+  }
+  .screen{display:none;}
+  .screen.active{display:block;}
+
+  /* ---------- title ---------- */
+  .logo-ph{
+    border:3px solid var(--gold); border-radius:10px; overflow:hidden;
+    box-shadow:0 6px 18px rgba(0,0,0,.45);
+  }
+  .logo-split{
+    display:flex; height:150px;
+  }
+  .logo-half{flex:1; position:relative;}
+  .logo-am{background:linear-gradient(180deg,#a8d4f5 0%, #e8f4d8 100%);}
+  .logo-pm{background:linear-gradient(180deg,#e08b4e 0%, #2a3560 100%);}
+  .logo-title{
+    position:relative; margin-top:-104px; text-align:center;
+    font-size:52px; font-weight:900; letter-spacing:.04em;
+    color:var(--gold-l); -webkit-text-stroke:2px #131c38;
+    text-shadow:0 3px 0 #131c38, 0 6px 14px rgba(0,0,0,.5);
+  }
+  .logo-sub{
+    position:relative; margin:10px auto 18px; width:fit-content; max-width:92%;
+    background:#131c38; color:var(--cream); border-radius:4px;
+    font-size:13px; letter-spacing:.14em; padding:6px 14px; text-align:center;
+  }
+  .logo-note{
+    background:var(--cream); color:#7a6c4f; font-size:11px; text-align:center;
+    padding:5px 8px;
+  }
+  .cart-label{color:var(--cream); font-size:14px; margin:22px 2px 8px; letter-spacing:.05em;}
+  .btn{
+    display:block; width:100%; min-height:56px; margin:0 0 10px; padding:14px 16px;
+    background:var(--card); color:var(--ink); border:2px solid var(--line); border-radius:8px;
+    font-size:17px; font-weight:600; text-align:left; white-space:nowrap; overflow:hidden;
+    cursor:pointer; font-family:inherit;
+  }
+  .btn:active{transform:translateY(1px);}
+  .btn.selected{border-color:var(--gold); background:#fdf3d3; box-shadow:0 0 0 2px var(--gold) inset;}
+  .btn .sub{display:block; font-size:12px; font-weight:400; color:#7a6c4f; margin-top:2px; white-space:normal;}
+  .btn[disabled]{opacity:.62; cursor:default;}
+  .btn[disabled]:active{transform:none;}
+  .btn-start{
+    background:var(--navy); border-color:#05070f; color:#fff; text-align:center;
+    font-size:19px; margin-top:18px;
+  }
+  .btn-danger{color:#a33;}
+  .soon{
+    float:right; background:#8a94ad; color:#fff; border-radius:999px;
+    font-size:12px; padding:2px 10px; margin-top:2px; font-weight:600;
+  }
+  .cart-note{color:#b9c2d9; font-size:12px; line-height:1.7; margin:4px 2px 0;}
+  .fineprint{color:#98a4c4; font-size:11px; line-height:1.7; margin-top:18px;}
+  .ver{color:#6d7897; font-size:11px; text-align:right; margin-top:10px;}
+
+  /* ---------- inner screens ---------- */
+  .panel{
+    background:var(--cream); border-radius:10px; padding:18px 14px 20px;
+    box-shadow:0 6px 18px rgba(0,0,0,.45);
+  }
+  .panel h2{margin:2px 2px 4px; font-size:20px; color:var(--navy);}
+  .panel .desc{font-size:13px; color:#6d6350; margin:0 2px 14px; line-height:1.7;}
+  .panel .btn{border-color:#cbbd97; background:var(--card);}
+  .panel .btn.selected{border-color:var(--gold);}
+  .badge{
+    float:right; background:var(--navy); color:#fff; border-radius:999px;
+    font-size:12px; padding:2px 10px; margin-top:2px;
+  }
+  .empty{
+    border:2px dashed #cbbd97; border-radius:8px; padding:26px 14px; text-align:center;
+    color:#8a7a5c; font-size:14px; line-height:1.8; background:#fdfaf0; margin-bottom:12px;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ======== TITLE ======== -->
+  <section id="scr-title" class="screen active">
+    <div class="logo-ph">
+      <div class="logo-split">
+        <div class="logo-half logo-am"></div>
+        <div class="logo-half logo-pm"></div>
+      </div>
+      <div class="logo-title">AM/PM</div>
+      <div class="logo-sub">MORNING THEORY, AFTERNOON BATTLE</div>
+      <div class="logo-note">ロゴ画像は準備中です（テキストプレースホルダ）</div>
+    </div>
+
+    <div class="cart-label">試験カートリッジを選んでください</div>
+    <div id="cart-list"></div>
+    <p class="cart-note">カートリッジ（試験区分）は順次追加されます。公開されたカートリッジから選べるようになります。</p>
+
+    <button class="btn btn-start" id="btn-start" disabled>▶ はじめる</button>
+
+    <p class="fineprint">
+      本アプリは情報処理技術者試験の学習を支援する非公式アプリであり、独立行政法人情報処理推進機構（IPA）とは関係ありません。
+      問題は、IPAが公表する試験問題を、同機構の利用条件に基づき出典を明記して使用します（改変した場合はその旨を明記します）。
+    </p>
+    <div class="ver">AM/PM ver. 0.1</div>
+  </section>
+
+  <!-- ======== MODE SELECT ======== -->
+  <section id="scr-mode" class="screen">
+    <div class="panel">
+      <h2 id="mode-cart-title">基本情報技術者試験</h2>
+      <p class="desc">モードを選んでください。</p>
+      <button class="btn mode-btn" data-mode="study">試験対策編<span class="sub">分野ごとに学ぶ問題集</span></button>
+      <button class="btn mode-btn" data-mode="mock">模擬試験<span class="sub">本番形式の通し受験</span></button>
+      <button class="btn mode-btn" data-mode="review">間違えた問題の復習<span class="badge" id="wrong-count">0問</span><span class="sub">間違えた問題だけを解き直す</span></button>
+      <button class="btn" id="btn-to-title">← カートリッジの変更（タイトルへ）</button>
+      <button class="btn btn-danger" id="btn-reset">学習記録をリセット</button>
+    </div>
+  </section>
+
+  <!-- ======== MODE PLACEHOLDER ======== -->
+  <section id="scr-modepage" class="screen">
+    <div class="panel">
+      <h2 id="modepage-title">試験対策編</h2>
+      <p class="desc" id="modepage-desc"></p>
+      <div class="empty">問題データは準備中です。<br>カートリッジの公開に合わせて、公表問題を取り込んでいきます。</div>
+      <button class="btn" id="btn-back-mode">← モード選択へ戻る</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+"use strict";
+var SAVE_KEY = "ampm-save-v1";
+
+/* Cartridge shelf. released:false = 準備中. Shelf order follows IPA's
+   standard listing order; it is NOT the release order (undecided). */
+var CARTRIDGES = [
+  { id:"ip", name:"ITパスポート試験",                 form:"CBT",        released:false },
+  { id:"sg", name:"情報セキュリティマネジメント試験", form:"CBT",        released:false },
+  { id:"fe", name:"基本情報技術者試験",               form:"CBT",        released:false },
+  { id:"ap", name:"応用情報技術者試験",               form:"筆記",       released:false },
+  { id:"st", name:"ITストラテジスト試験",             form:"筆記・高度", released:false },
+  { id:"sa", name:"システムアーキテクト試験",         form:"筆記・高度", released:false },
+  { id:"pm", name:"プロジェクトマネージャ試験",       form:"筆記・高度", released:false },
+  { id:"nw", name:"ネットワークスペシャリスト試験",   form:"筆記・高度", released:false },
+  { id:"db", name:"データベーススペシャリスト試験",   form:"筆記・高度", released:false },
+  { id:"es", name:"エンベデッドシステムスペシャリスト試験", form:"筆記・高度", released:false },
+  { id:"sm", name:"ITサービスマネージャ試験",         form:"筆記・高度", released:false },
+  { id:"au", name:"システム監査技術者試験",           form:"筆記・高度", released:false },
+  { id:"sc", name:"情報処理安全確保支援士試験",       form:"筆記",       released:false }
+];
+
+function cartridgeById(id){
+  for(var i=0;i<CARTRIDGES.length;i++) if(CARTRIDGES[i].id === id) return CARTRIDGES[i];
+  return null;
+}
+
+function defaultSave(){
+  return { cartridge: null, wrong: {}, stats: {} };
+}
+function loadSave(){
+  try{
+    var raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) return defaultSave();
+    var s = JSON.parse(raw);
+    var d = defaultSave();
+    if(s.cartridge && cartridgeById(s.cartridge)) d.cartridge = s.cartridge;
+    if(s.wrong) d.wrong = s.wrong;
+    if(s.stats) d.stats = s.stats;
+    return d;
+  }catch(e){ return defaultSave(); }
+}
+function storeSave(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }catch(e){} }
+
+var save = loadSave();
+
+var MODE_INFO = {
+  study:  { name: "試験対策編",         desc: "分野ごとの問題集です。1問ごとに回答し、回答のあとに解説が出ます。" },
+  mock:   { name: "模擬試験",           desc: "本番形式の通し受験です。制限時間つきで、結果は最後にまとめて出ます。" },
+  review: { name: "間違えた問題の復習", desc: "間違えた問題だけを集めて解き直します。正解するとリストから外れます。" }
+};
+
+function show(id){
+  var screens = document.querySelectorAll(".screen");
+  for(var i=0;i<screens.length;i++) screens[i].classList.remove("active");
+  document.getElementById(id).classList.add("active");
+  window.scrollTo(0,0);
+}
+
+function renderCartridges(){
+  var list = document.getElementById("cart-list");
+  list.innerHTML = "";
+  CARTRIDGES.forEach(function(c){
+    var b = document.createElement("button");
+    b.className = "btn cart-btn";
+    b.setAttribute("data-cart", c.id);
+    if(!c.released){
+      b.disabled = true;
+      b.innerHTML = '<span class="soon">準備中</span>' + c.name +
+        '<span class="sub">' + c.form + '／試験対策編・模擬試験・間違えた問題の復習</span>';
+    }else{
+      b.innerHTML = c.name +
+        '<span class="sub">' + c.form + '／試験対策編・模擬試験・間違えた問題の復習</span>';
+      if(save.cartridge === c.id) b.classList.add("selected");
+      b.addEventListener("click", function(){
+        save.cartridge = c.id;
+        storeSave();
+        renderCartridges();
+        refreshStart();
+      });
+    }
+    list.appendChild(b);
+  });
+}
+
+function refreshStart(){
+  var c = save.cartridge ? cartridgeById(save.cartridge) : null;
+  document.getElementById("btn-start").disabled = !(c && c.released);
+}
+
+function refreshModeScreen(){
+  var c = save.cartridge ? cartridgeById(save.cartridge) : null;
+  document.getElementById("mode-cart-title").textContent = c ? c.name : "（カートリッジ未選択）";
+  var wrong = (save.wrong[save.cartridge] || []).length;
+  document.getElementById("wrong-count").textContent = wrong + "問";
+}
+
+document.getElementById("btn-start").addEventListener("click", function(){
+  refreshModeScreen();
+  show("scr-mode");
+});
+
+document.getElementById("btn-to-title").addEventListener("click", function(){
+  renderCartridges();
+  refreshStart();
+  show("scr-title");
+});
+
+document.getElementById("btn-reset").addEventListener("click", function(){
+  if(window.confirm("学習記録（間違えた問題・進捗）をすべて消します。よろしいですか？")){
+    var cur = save.cartridge;
+    save = defaultSave();
+    save.cartridge = cur;
+    storeSave();
+    refreshModeScreen();
+  }
+});
+
+document.querySelectorAll(".mode-btn").forEach(function(b){
+  b.addEventListener("click", function(){
+    var mode = b.getAttribute("data-mode");
+    var info = MODE_INFO[mode];
+    var c = save.cartridge ? cartridgeById(save.cartridge) : null;
+    document.getElementById("modepage-title").textContent = info.name + (c ? "（" + c.name + "）" : "");
+    document.getElementById("modepage-desc").textContent = info.desc;
+    show("scr-modepage");
+  });
+});
+
+document.getElementById("btn-back-mode").addEventListener("click", function(){
+  refreshModeScreen();
+  show("scr-mode");
+});
+
+renderCartridges();
+refreshStart();
+</script>
+</body>
+</html>
