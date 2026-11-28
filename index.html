@@ -131,7 +131,7 @@
       本アプリは情報処理技術者試験の学習を支援する非公式アプリであり、独立行政法人情報処理推進機構（IPA）とは関係ありません。
       問題は、IPAが公表する試験問題を、同機構の利用条件に基づき出典を明記して使用します（改変した場合はその旨を明記します）。
     </p>
-    <div class="ver">AM/PM ver. 0.6</div>
+    <div class="ver">AM/PM ver. 0.7</div>
   </section>
 
   <!-- ======== MODE SELECT ======== -->
@@ -241,7 +241,7 @@ var save = loadSave();
 
 var MODE_INFO = {
   study:  { name: "試験対策編",         desc: "分野ごとの問題集です。1問ごとに回答し、回答のあとに解説が出ます。" },
-  mock:   { name: "模擬試験",           desc: "本番形式の通し受験です。結果は最後にまとめて出ます。" },
+  mock:   { name: "模擬試験",           desc: "本番の問数・分野配分で、収録問題からランダムに出題する通し受験です。結果は最後にまとめて出ます。" },
   review: { name: "間違えた問題の復習", desc: "間違えた問題だけを集めて解き直します。正解するとリストから外れます。" }
 };
 
@@ -342,12 +342,46 @@ function removeWrong(id){
   if(i !== -1){ w.splice(i,1); storeSave(); }
 }
 
+/* Mock exam plan: real-exam question counts per section. The mock draws
+   without replacement from the whole pool at these proportions. */
+var MOCK_PLAN = {
+  ip: { strategy: 34, management: 20, technology: 46 },
+  fe: { a: 19, b: 6 },
+  ap: { technology: 50, management: 10, strategy: 20 }
+};
+function shuffleArr(a){
+  for(var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function mockQueue(bank, cartId){
+  var plan = MOCK_PLAN[cartId];
+  if(!plan) return bank.slice();
+  var total = 0, k;
+  for(k in plan) total += plan[k];
+  var target = Math.min(total, bank.length);
+  var picked = [], used = {};
+  Object.keys(plan).forEach(function(sec){
+    var pool = shuffleArr(bank.filter(function(q){ return q.section === sec; }));
+    pool.slice(0, plan[sec]).forEach(function(q){ picked.push(q); used[q.id] = 1; });
+  });
+  if(picked.length < target){
+    var rest = shuffleArr(bank.filter(function(q){ return !used[q.id]; }));
+    while(picked.length < target && rest.length) picked.push(rest.pop());
+  }
+  return shuffleArr(picked);
+}
+
 function startQuiz(mode){
   var bank = bankOf(save.cartridge);
   var queue = [];
   if(mode === "review"){
     var w = save.wrong[save.cartridge] || [];
     queue = bank.filter(function(q){ return w.indexOf(q.id) !== -1; });
+  }else if(mode === "mock"){
+    queue = mockQueue(bank, save.cartridge);
   }else{
     queue = bank.slice();
   }
