@@ -40,6 +40,11 @@
   }
   .logo-ph img{display:block; width:100%; height:auto; border-radius:5px;}
   .cart-label{color:var(--cream); font-size:14px; margin:22px 2px 8px; letter-spacing:.05em;}
+  .cart-group{
+    color:var(--cream); font-size:13px; font-weight:700; letter-spacing:.08em;
+    margin:16px 2px 6px; padding-bottom:4px; border-bottom:1px solid #3d4a6b; text-align:left;
+  }
+  .cart-group .lv{color:#b9c2d9; font-weight:400; font-size:11px; margin-left:6px;}
   .btn{
     display:block; width:100%; min-height:56px; margin:0 0 10px; padding:14px 16px;
     background:var(--card); color:var(--ink); border:2px solid var(--line); border-radius:8px;
@@ -126,7 +131,7 @@
       本アプリは情報処理技術者試験の学習を支援する非公式アプリであり、独立行政法人情報処理推進機構（IPA）とは関係ありません。
       問題は、IPAが公表する試験問題を、同機構の利用条件に基づき出典を明記して使用します（改変した場合はその旨を明記します）。
     </p>
-    <div class="ver">AM/PM ver. 0.5</div>
+    <div class="ver">AM/PM ver. 0.6</div>
   </section>
 
   <!-- ======== MODE SELECT ======== -->
@@ -189,19 +194,19 @@ var SAVE_KEY = "ampm-save-v1";
 /* Cartridge shelf. released:false = 準備中. Shelf order follows IPA's
    standard listing order; it is NOT the release order (undecided). */
 var CARTRIDGES = [
-  { id:"ip", name:"ITパスポート試験",                 form:"CBT",        released:true },
-  { id:"sg", name:"情報セキュリティマネジメント試験", form:"CBT",        released:false },
-  { id:"fe", name:"基本情報技術者試験",               form:"CBT",        released:true },
-  { id:"ap", name:"応用情報技術者試験",               form:"筆記",       released:true },
-  { id:"st", name:"ITストラテジスト試験",             form:"筆記・高度", released:false },
-  { id:"sa", name:"システムアーキテクト試験",         form:"筆記・高度", released:false },
-  { id:"pm", name:"プロジェクトマネージャ試験",       form:"筆記・高度", released:false },
-  { id:"nw", name:"ネットワークスペシャリスト試験",   form:"筆記・高度", released:false },
-  { id:"db", name:"データベーススペシャリスト試験",   form:"筆記・高度", released:false },
-  { id:"es", name:"エンベデッドシステムスペシャリスト試験", form:"筆記・高度", released:false },
-  { id:"sm", name:"ITサービスマネージャ試験",         form:"筆記・高度", released:false },
-  { id:"au", name:"システム監査技術者試験",           form:"筆記・高度", released:false },
-  { id:"sc", name:"情報処理安全確保支援士試験",       form:"筆記",       released:false }
+  { id:"ip", name:"ITパスポート試験", group:"初級",                 form:"CBT",        released:true },
+  { id:"sg", name:"情報セキュリティマネジメント試験", group:"中級", form:"CBT",        released:false },
+  { id:"fe", name:"基本情報技術者試験", group:"中級",               form:"CBT",        released:true },
+  { id:"ap", name:"応用情報技術者試験", group:"上級",               form:"筆記",       released:true },
+  { id:"st", name:"ITストラテジスト試験", group:"高度",             form:"筆記・高度", released:false },
+  { id:"sa", name:"システムアーキテクト試験", group:"高度",         form:"筆記・高度", released:false },
+  { id:"pm", name:"プロジェクトマネージャ試験", group:"高度",       form:"筆記・高度", released:false },
+  { id:"nw", name:"ネットワークスペシャリスト試験", group:"高度",   form:"筆記・高度", released:false },
+  { id:"db", name:"データベーススペシャリスト試験", group:"高度",   form:"筆記・高度", released:false },
+  { id:"es", name:"エンベデッドシステムスペシャリスト試験", group:"高度", form:"筆記・高度", released:false },
+  { id:"sm", name:"ITサービスマネージャ試験", group:"高度",         form:"筆記・高度", released:false },
+  { id:"au", name:"システム監査技術者試験", group:"高度",           form:"筆記・高度", released:false },
+  { id:"sc", name:"情報処理安全確保支援士試験", group:"高度",       form:"筆記",       released:false }
 ];
 
 /* Question bank, keyed by cartridge id, declared in <head> and filled by
@@ -247,10 +252,20 @@ function show(id){
   window.scrollTo(0,0);
 }
 
+var GROUP_LEVEL = { "初級":"レベル1", "中級":"レベル2", "上級":"レベル3", "高度":"レベル4" };
+
 function renderCartridges(){
   var list = document.getElementById("cart-list");
   list.innerHTML = "";
+  var lastGroup = null;
   CARTRIDGES.forEach(function(c){
+    if(c.group && c.group !== lastGroup){
+      lastGroup = c.group;
+      var h = document.createElement("div");
+      h.className = "cart-group";
+      h.innerHTML = c.group + '<span class="lv">' + (GROUP_LEVEL[c.group] || "") + '</span>';
+      list.appendChild(h);
+    }
     var b = document.createElement("button");
     b.className = "btn cart-btn";
     b.setAttribute("data-cart", c.id);
