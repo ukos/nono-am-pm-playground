@@ -14,6 +14,7 @@
 <script src="data/sa.js"></script>
 <script src="data/pm.js"></script>
 <script src="data/pd.js"></script>
+<script src="mermaid.min.js"></script>
 <style>
   :root{
     --navy:#131c38; --navy-d:#0a0f22; --cream:#fdf6e0; --cream2:#f5ead0;
@@ -100,6 +101,16 @@
     background:#fdfaf0; border:2px solid #e4d5ac; border-radius:8px;
     padding:12px 14px; margin:0 0 12px;
   }
+  .q-diagram{
+    background:#fdfaf0; border:2px solid #e4d5ac; border-radius:8px;
+    padding:10px 8px; margin:0 0 12px; overflow-x:auto; text-align:center;
+  }
+  .q-diagram svg{max-width:100%; height:auto;}
+  .q-diagram-title{font-size:13px; font-weight:700; color:#6d6350; margin:4px 0 6px; text-align:left;}
+  #diagram-overlay{position:fixed; inset:0; z-index:60; background:rgba(10,15,34,.94); overflow:auto; padding:18px 12px 30px;}
+  #diagram-overlay-inner{background:#fdfaf0; border-radius:10px; padding:14px 10px; display:inline-block; min-width:92%;}
+  #diagram-overlay-inner svg{width:680px; max-width:none; height:auto;}
+  .overlay-hint{color:#f5ead0; font-size:12px; text-align:center; margin-top:10px;}
   .choice-btn{white-space:normal; line-height:1.6; min-height:52px;}
   .choice-btn .mark{font-weight:700; margin-right:8px; color:var(--navy);}
   .choice-btn.correct{border-color:var(--ok); background:#e5f2e8; box-shadow:0 0 0 2px var(--ok) inset;}
@@ -168,6 +179,7 @@
       <p class="q-progress" id="quiz-progress"></p>
       <p class="q-source" id="quiz-source"></p>
       <div class="q-material" id="quiz-material" style="display:none"></div>
+      <div class="q-diagram" id="quiz-diagram" style="display:none" title="タップで拡大"></div>
       <p class="q-stem" id="quiz-stem"></p>
       <div id="quiz-choices"></div>
       <div id="quiz-feedback" style="display:none">
@@ -189,6 +201,11 @@
     </div>
   </section>
 
+</div>
+
+<div id="diagram-overlay" style="display:none">
+  <div id="diagram-overlay-inner"></div>
+  <p class="overlay-hint">タップで閉じる</p>
 </div>
 
 <script>
@@ -385,6 +402,41 @@ function mockQueue(bank, cartId){
   return shuffleArr(picked);
 }
 
+if(typeof mermaid !== "undefined"){
+  mermaid.initialize({ startOnLoad: false, theme: "neutral" });
+}
+
+var diagramSeq = 0;
+function renderDiagram(q){
+  var box = document.getElementById("quiz-diagram");
+  box.style.display = "none"; box.innerHTML = "";
+  if(!q.diagram || !q.diagram.length || typeof mermaid === "undefined") return;
+  var seq = ++diagramSeq;
+  var blocks = q.diagram;
+  var parts = new Array(blocks.length);
+  var done = 0, failed = false;
+  blocks.forEach(function(b, i){
+    var code = (typeof b === "string") ? b : b.code;
+    mermaid.render("mmd-" + seq + "-" + i, code).then(function(res){
+      if(seq !== diagramSeq || failed) return;
+      var title = (typeof b === "string" || !b.title) ? "" :
+        '<p class="q-diagram-title">' + b.title.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</p>";
+      parts[i] = title + res.svg;
+      if(++done === blocks.length){
+        box.innerHTML = parts.join("");
+        box.style.display = "block";
+      }
+    }).catch(function(){
+      if(seq !== diagramSeq) return;
+      failed = true;
+      box.style.display = "none"; box.innerHTML = "";
+      var mat = document.getElementById("quiz-material");
+      var alt = q.materialAlt || q.material;
+      if(alt){ mat.style.display = "block"; mat.textContent = alt; }
+    });
+  });
+}
+
 function startQuiz(mode){
   var bank = bankOf(save.cartridge);
   var queue = [];
@@ -421,6 +473,7 @@ function renderQuestion(){
   var mat = document.getElementById("quiz-material");
   if(q.material){ mat.style.display = "block"; mat.textContent = q.material; }
   else{ mat.style.display = "none"; mat.textContent = ""; }
+  renderDiagram(q);
   document.getElementById("quiz-stem").textContent = q.stem || "";
   document.getElementById("quiz-feedback").style.display = "none";
   var wrap = document.getElementById("quiz-choices");
@@ -518,6 +571,15 @@ document.getElementById("btn-back-mode").addEventListener("click", function(){
 document.getElementById("btn-result-mode").addEventListener("click", function(){
   refreshModeScreen();
   show("scr-mode");
+});
+
+document.getElementById("quiz-diagram").addEventListener("click", function(){
+  if(this.style.display === "none" || !this.innerHTML) return;
+  document.getElementById("diagram-overlay-inner").innerHTML = this.innerHTML;
+  document.getElementById("diagram-overlay").style.display = "block";
+});
+document.getElementById("diagram-overlay").addEventListener("click", function(){
+  this.style.display = "none";
 });
 
 renderCartridges();
