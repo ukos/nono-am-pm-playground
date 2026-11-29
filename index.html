@@ -68,10 +68,7 @@
   .btn .sub{display:block; font-size:12px; font-weight:400; color:#7a6c4f; margin-top:2px; white-space:normal;}
   .btn[disabled]{opacity:.62; cursor:default;}
   .btn[disabled]:active{transform:none;}
-  .btn-start{
-    background:var(--navy); border-color:#05070f; color:#fff; text-align:center;
-    font-size:19px; margin-top:18px;
-  }
+
   .btn-danger{color:#a33;}
   .soon{
     float:right; background:#8a94ad; color:#fff; border-radius:999px;
@@ -145,15 +142,13 @@
 
     <div class="cart-label">試験カートリッジを選んでください</div>
     <div id="cart-list"></div>
-    <p class="cart-note">カートリッジ（試験区分）は順次追加されます。公開されたカートリッジから選べるようになります。</p>
-
-    <button class="btn btn-start" id="btn-start" disabled>▶ はじめる</button>
+    <p class="cart-note">カートリッジ（試験区分）をタップすると、そのまま始められます。</p>
 
     <p class="fineprint">
       本アプリは情報処理技術者試験の学習を支援する非公式アプリであり、独立行政法人情報処理推進機構（IPA）とは関係ありません。
       問題は、IPAが公表する試験問題を、同機構の利用条件に基づき出典を明記して使用します（改変した場合はその旨を明記します）。
     </p>
-    <div class="ver">AM/PM ver. 0.7</div>
+    <div class="ver">AM/PM ver. 1.13</div>
   </section>
 
   <!-- ======== MODE SELECT ======== -->
@@ -310,18 +305,12 @@ function renderCartridges(){
         save.cartridge = c.id;
         storeSave();
         renderCartridges();
-        refreshStart();
         refreshModeScreen();
         show("scr-mode");
       });
     }
     list.appendChild(b);
   });
-}
-
-function refreshStart(){
-  var c = save.cartridge ? cartridgeById(save.cartridge) : null;
-  document.getElementById("btn-start").disabled = !(c && c.released);
 }
 
 function refreshModeScreen(){
@@ -331,14 +320,8 @@ function refreshModeScreen(){
   document.getElementById("wrong-count").textContent = wrong + "問";
 }
 
-document.getElementById("btn-start").addEventListener("click", function(){
-  refreshModeScreen();
-  show("scr-mode");
-});
-
 document.getElementById("btn-to-title").addEventListener("click", function(){
   renderCartridges();
-  refreshStart();
   show("scr-title");
 });
 
@@ -597,7 +580,6 @@ document.getElementById("diagram-overlay").addEventListener("click", function(){
 });
 
 renderCartridges();
-refreshStart();
 </script>
 </body>
 </html>
