@@ -13,6 +13,7 @@
 <script src="data/st.js"></script>
 <script src="data/sa.js"></script>
 <script src="data/pm.js"></script>
+<script src="data/nw.js"></script>
 <script src="data/pd.js"></script>
 <script src="mermaid.min.js"></script>
 <style>
@@ -222,7 +223,7 @@ var CARTRIDGES = [
   { id:"st", name:"ITストラテジスト試験", group:"高度",             form:"筆記・高度", released:true },
   { id:"sa", name:"システムアーキテクト試験", group:"高度",         form:"筆記・高度", released:true },
   { id:"pm", name:"プロジェクトマネージャ試験", group:"高度",       form:"筆記・高度", released:true },
-  { id:"nw", name:"ネットワークスペシャリスト試験", group:"高度",   form:"筆記・高度", released:false },
+  { id:"nw", name:"ネットワークスペシャリスト試験", group:"高度",   form:"筆記・高度", released:true },
   { id:"db", name:"データベーススペシャリスト試験", group:"高度",   form:"筆記・高度", released:false },
   { id:"es", name:"エンベデッドシステムスペシャリスト試験", group:"高度", form:"筆記・高度", released:false },
   { id:"sm", name:"ITサービスマネージャ試験", group:"高度",         form:"筆記・高度", released:false },
@@ -375,6 +376,7 @@ var MOCK_PLAN = {
   st: { am1: 30, am2: 25 },
   sa: { am1: 30, am2: 25 },
   pm: { am1: 30, am2: 25 },
+  nw: { am1: 30, am2: 25 },
   pd: { a2: 23, b: 12 }
 };
 function shuffleArr(a){
