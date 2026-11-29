@@ -10,6 +10,8 @@
 <script src="data/ip.js"></script>
 <script src="data/fe.js"></script>
 <script src="data/ap.js"></script>
+<script src="data/st.js"></script>
+<script src="data/pd.js"></script>
 <style>
   :root{
     --navy:#131c38; --navy-d:#0a0f22; --cream:#fdf6e0; --cream2:#f5ead0;
@@ -18,7 +20,7 @@
     --ok:#2e7d46; --ng:#b03a3a;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
-  html,body{margin:0; padding:0;}
+  html,body{margin:0; padding:0; touch-action:manipulation;}
   body{
     background:var(--navy-d);
     font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
@@ -49,7 +51,7 @@
     display:block; width:100%; min-height:56px; margin:0 0 10px; padding:14px 16px;
     background:var(--card); color:var(--ink); border:2px solid var(--line); border-radius:8px;
     font-size:17px; font-weight:600; text-align:left; white-space:nowrap; overflow:hidden;
-    cursor:pointer; font-family:inherit;
+    cursor:pointer; font-family:inherit; touch-action:manipulation;
   }
   .btn:active{transform:translateY(1px);}
   .btn.selected{border-color:var(--gold); background:#fdf3d3; box-shadow:0 0 0 2px var(--gold) inset;}
@@ -198,7 +200,7 @@ var CARTRIDGES = [
   { id:"sg", name:"情報セキュリティマネジメント試験", group:"中級", form:"CBT",        released:false },
   { id:"fe", name:"基本情報技術者試験", group:"中級",               form:"CBT",        released:true },
   { id:"ap", name:"応用情報技術者試験", group:"上級",               form:"筆記",       released:true },
-  { id:"st", name:"ITストラテジスト試験", group:"高度",             form:"筆記・高度", released:false },
+  { id:"st", name:"ITストラテジスト試験", group:"高度",             form:"筆記・高度", released:true },
   { id:"sa", name:"システムアーキテクト試験", group:"高度",         form:"筆記・高度", released:false },
   { id:"pm", name:"プロジェクトマネージャ試験", group:"高度",       form:"筆記・高度", released:false },
   { id:"nw", name:"ネットワークスペシャリスト試験", group:"高度",   form:"筆記・高度", released:false },
@@ -206,7 +208,8 @@ var CARTRIDGES = [
   { id:"es", name:"エンベデッドシステムスペシャリスト試験", group:"高度", form:"筆記・高度", released:false },
   { id:"sm", name:"ITサービスマネージャ試験", group:"高度",         form:"筆記・高度", released:false },
   { id:"au", name:"システム監査技術者試験", group:"高度",           form:"筆記・高度", released:false },
-  { id:"sc", name:"情報処理安全確保支援士試験", group:"高度",       form:"筆記",       released:false }
+  { id:"sc", name:"情報処理安全確保支援士試験", group:"高度",       form:"筆記",       released:false },
+  { id:"pd", name:"データ・AI試験（仮称）", group:"高度",           form:"CBT・想定問題", released:true }
 ];
 
 /* Question bank, keyed by cartridge id, declared in <head> and filled by
@@ -272,16 +275,18 @@ function renderCartridges(){
     if(!c.released){
       b.disabled = true;
       b.innerHTML = '<span class="soon">準備中</span>' + c.name +
-        '<span class="sub">' + c.form + '／試験対策編・模擬試験・間違えた問題の復習</span>';
+        '<span class="sub">' + c.id.toUpperCase() + ' ・ ' + c.form + '／試験対策編・模擬試験・間違えた問題の復習</span>';
     }else{
       b.innerHTML = c.name +
-        '<span class="sub">' + c.form + '／試験対策編・模擬試験・間違えた問題の復習</span>';
+        '<span class="sub">' + c.id.toUpperCase() + ' ・ ' + c.form + '／試験対策編・模擬試験・間違えた問題の復習</span>';
       if(save.cartridge === c.id) b.classList.add("selected");
       b.addEventListener("click", function(){
         save.cartridge = c.id;
         storeSave();
         renderCartridges();
         refreshStart();
+        refreshModeScreen();
+        show("scr-mode");
       });
     }
     list.appendChild(b);
@@ -347,7 +352,9 @@ function removeWrong(id){
 var MOCK_PLAN = {
   ip: { strategy: 34, management: 20, technology: 46 },
   fe: { a: 19, b: 6 },
-  ap: { technology: 50, management: 10, strategy: 20 }
+  ap: { technology: 50, management: 10, strategy: 20 },
+  st: { am1: 30, am2: 25 },
+  pd: { a2: 23, b: 12 }
 };
 function shuffleArr(a){
   for(var i = a.length - 1; i > 0; i--){
