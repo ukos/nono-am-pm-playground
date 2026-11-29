@@ -9,6 +9,7 @@
 <script>var QUESTION_BANK = {};</script>
 <script src="data/ip.js"></script>
 <script src="data/fe.js"></script>
+<script src="data/sg.js"></script>
 <script src="data/ap.js"></script>
 <script src="data/st.js"></script>
 <script src="data/sa.js"></script>
@@ -222,7 +223,7 @@ var SAVE_KEY = "ampm-save-v1";
    standard listing order; it is NOT the release order (undecided). */
 var CARTRIDGES = [
   { id:"ip", name:"ITパスポート試験", group:"初級",                 form:"CBT",        released:true },
-  { id:"sg", name:"情報セキュリティマネジメント試験", group:"中級", form:"CBT",        released:false },
+  { id:"sg", name:"情報セキュリティマネジメント試験", group:"中級", form:"CBT",        released:true },
   { id:"fe", name:"基本情報技術者試験", group:"中級",               form:"CBT",        released:true },
   { id:"ap", name:"応用情報技術者試験", group:"上級",               form:"筆記",       released:true },
   { id:"st", name:"ITストラテジスト試験", group:"高度",             form:"筆記・高度", released:true },
@@ -377,6 +378,7 @@ function removeWrong(id){
 var MOCK_PLAN = {
   ip: { strategy: 34, management: 20, technology: 46 },
   fe: { a: 19, b: 6 },
+  sg: { ab: 15 },
   ap: { technology: 50, management: 10, strategy: 20 },
   st: { am1: 30, am2: 25 },
   sa: { am1: 30, am2: 25 },
